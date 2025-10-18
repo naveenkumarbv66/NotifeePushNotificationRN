@@ -9,11 +9,15 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@react-native-community/push-notification-ios": "^1.11.0",
+    "@react-native-firebase/app": "^23.4.1",
+    "@react-native-firebase/messaging": "^23.4.1",
     "expo": "~54.0.13",
     "expo-dev-client": "~6.0.15",
     "expo-status-bar": "~3.0.8",
     "react": "19.1.0",
-    "react-native": "0.81.4"
+    "react-native": "0.81.4",
+    "react-native-push-notification": "^8.1.1"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",

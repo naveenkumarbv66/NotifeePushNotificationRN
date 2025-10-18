@@ -211,10 +211,146 @@ COCOAPODS_VERSION=1.16.2
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
+## Push Notifications Implementation
+
+This project implements Firebase Cloud Messaging (FCM) with Notifee for cross-platform push notifications.
+
+### Features Implemented
+
+- ✅ **FCM Integration**: Firebase Cloud Messaging setup for both Android and iOS
+- ✅ **Notifee Integration**: Advanced notification handling with Notifee
+- ✅ **Permission Management**: Automatic notification permission requests
+- ✅ **Token Management**: FCM token generation and management
+- ✅ **Background/Foreground Handling**: Proper message handling in all app states
+- ✅ **Test UI**: Simple interface for testing notifications
+- ✅ **Local Notifications**: Test notification functionality
+
+### Project Structure
+
+```
+NotifeePushNotifications/
+├── services/
+│   └── NotificationService.ts      # Core notification service
+├── components/
+│   └── NotificationTestUI.tsx      # Test interface
+├── android/
+│   ├── app/
+│   │   ├── google-services.json    # Firebase config (you added)
+│   │   └── build.gradle            # Updated with Firebase plugin
+│   └── build.gradle                # Updated with Google Services
+├── ios/
+│   ├── NotifeePushNotifications/
+│   │   ├── GoogleService-Info.plist # Firebase config (you added)
+│   │   └── AppDelegate.swift        # Updated with Firebase setup
+│   └── Podfile                      # Updated with Firebase dependencies
+├── test-notification.js             # Test script for sending notifications
+└── App.tsx                          # Main app with notification initialization
+```
+
+### Dependencies Added
+
+```json
+{
+  "@notifee/react-native": "^8.x.x",
+  "@react-native-firebase/app": "^20.x.x",
+  "@react-native-firebase/messaging": "^20.x.x"
+}
+```
+
+### Configuration Files
+
+#### Android Configuration
+- **google-services.json**: Added to `android/app/` (you provided)
+- **build.gradle**: Updated with Firebase plugin
+- **AndroidManifest.xml**: Added FCM permissions and services
+
+#### iOS Configuration
+- **GoogleService-Info.plist**: Added to `ios/NotifeePushNotifications/` (you provided)
+- **AppDelegate.swift**: Updated with Firebase initialization and notification handling
+
+### Testing Push Notifications
+
+#### Method 1: Using the App UI
+1. Run the app: `npx expo run:ios` or `npx expo run:android`
+2. Grant notification permissions when prompted
+3. Copy the FCM token from the app
+4. Use the "Send Test Notification" button for local testing
+
+#### Method 2: Using Firebase Console
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Select your project
+3. Go to "Messaging" > "Send your first message"
+4. Enter title and message
+5. Select your app as the target
+6. Send the message
+
+#### Method 3: Using the Test Script
+1. Get your FCM token from the app
+2. Get your server key from Firebase Console > Project Settings > Cloud Messaging
+3. Update `test-notification.js` with your token and server key
+4. Run: `node test-notification.js`
+
+### Notification Service Features
+
+The `NotificationService` class provides:
+
+- **Permission Management**: Automatic permission requests
+- **Token Management**: FCM token generation and retrieval
+- **Message Handling**: Background and foreground message processing
+- **Local Notifications**: Test notification functionality
+- **Settings**: Notification settings retrieval
+
+### Key Implementation Details
+
+#### Android
+- Firebase plugin applied to build.gradle
+- FCM service configured in AndroidManifest.xml
+- Notification permissions added
+- Default notification channel created
+
+#### iOS
+- Firebase configured in AppDelegate.swift
+- APNs token registration handled
+- Notification center delegate implemented
+- Background/foreground message handling
+
+### Troubleshooting
+
+#### Common Issues
+
+1. **No FCM Token Generated**
+   - Check if google-services.json/GoogleService-Info.plist are correctly placed
+   - Verify Firebase project configuration
+   - Check console logs for initialization errors
+
+2. **Notifications Not Received**
+   - Verify notification permissions are granted
+   - Check if app is in background (foreground notifications may not show)
+   - Verify FCM token is valid and not expired
+
+3. **Build Errors**
+   - Run `cd ios && pod install` after adding Firebase dependencies
+   - Clean and rebuild: `npx expo run:ios --clear` or `npx expo run:android --clear`
+
+4. **Permission Denied**
+   - Check device notification settings
+   - Reinstall app to reset permissions
+   - Test on physical device (notifications don't work on simulators)
+
+### Next Steps
+
+1. **Server Integration**: Send FCM tokens to your backend server
+2. **User Targeting**: Implement user-specific notification targeting
+3. **Rich Notifications**: Add images, actions, and custom layouts
+4. **Analytics**: Track notification engagement and delivery rates
+5. **Scheduling**: Implement scheduled and recurring notifications
+
 ## Support
 
 If you encounter any issues not covered in this README, please:
 1. Check the [React Native documentation](https://reactnative.dev/docs/getting-started)
 2. Check the [Expo documentation](https://docs.expo.dev/)
-3. Search existing issues in the repository
-4. Create a new issue with detailed error information
+3. Check the [Notifee documentation](https://notifee.app/react-native/docs/overview)
+4. Check the [Firebase documentation](https://firebase.google.com/docs/cloud-messaging)
+5. Search existing issues in the repository
+6. Create a new issue with detailed error information
