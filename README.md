@@ -290,6 +290,183 @@ NotifeePushNotifications/
 3. Update `test-notification.js` with your token and server key
 4. Run: `node test-notification.js`
 
+#### Method 4: Using Postman with FCM HTTP v1 API
+
+**Note:** The Legacy FCM API is deprecated. Use the new HTTP v1 API.
+
+##### Setup Postman Request
+
+1. **Method:** `POST`
+2. **URL:** `https://fcm.googleapis.com/v1/projects/YOUR_PROJECT_ID/messages:send`
+3. **Headers:**
+   - `Authorization: Bearer YOUR_ACCESS_TOKEN`
+   - `Content-Type: application/json`
+
+##### Getting Access Token
+
+**Option A: Using Google Cloud Console**
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Select your project
+3. Go to **APIs & Services** → **Credentials**
+4. Create a **Service Account** and download the JSON key
+5. Use the service account to generate an access token
+
+**Option B: Using Postman OAuth 2.0**
+1. In Postman, go to **Authorization** tab
+2. Select **OAuth 2.0**
+3. **Grant Type:** `Client Credentials`
+4. **Access Token URL:** `https://oauth2.googleapis.com/token`
+5. **Client ID:** Your service account client ID
+6. **Client Secret:** Your service account client secret
+7. **Scope:** `https://www.googleapis.com/auth/firebase.messaging`
+8. Click **Get New Access Token**
+
+##### Request Body Examples
+
+**Basic Notification:**
+```json
+{
+  "message": {
+    "token": "YOUR_FCM_TOKEN",
+    "notification": {
+      "title": "Test Notification",
+      "body": "This is a test message from Postman v1 API"
+    },
+    "data": {
+      "custom_key": "custom_value"
+    }
+  }
+}
+```
+
+**Notification with Image (Android):**
+```json
+{
+  "message": {
+    "token": "YOUR_FCM_TOKEN",
+    "notification": {
+      "title": "Image Notification",
+      "body": "This notification has an image"
+    },
+    "android": {
+      "notification": {
+        "image": "https://images.pexels.com/photos/45201/kitty-cat-kitten-pet-45201.jpeg"
+      }
+    },
+    "data": {
+      "image_url": "https://images.pexels.com/photos/45201/kitty-cat-kitten-pet-45201.jpeg"
+    }
+  }
+}
+```
+
+**High Priority Notification:**
+```json
+{
+  "message": {
+    "token": "YOUR_FCM_TOKEN",
+    "notification": {
+      "title": "High Priority Notification",
+      "body": "This is a high priority message"
+    },
+    "android": {
+      "priority": "high",
+      "notification": {
+        "priority": "high",
+        "sound": "default"
+      }
+    },
+    "apns": {
+      "headers": {
+        "apns-priority": "10"
+      },
+      "payload": {
+        "aps": {
+          "sound": "default"
+        }
+      }
+    }
+  }
+}
+```
+
+**Silent Data Message:**
+```json
+{
+  "message": {
+    "token": "YOUR_FCM_TOKEN",
+    "data": {
+      "title": "Silent Notification",
+      "body": "This is a data-only message",
+      "action": "background_task"
+    }
+  }
+}
+```
+
+##### Testing with curl
+
+```bash
+curl -X POST \
+  https://fcm.googleapis.com/v1/projects/YOUR_PROJECT_ID/messages:send \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": {
+      "token": "YOUR_FCM_TOKEN",
+      "notification": {
+        "title": "Test from curl",
+        "body": "This is a test message"
+      }
+    }
+  }'
+```
+
+##### Expected Response
+
+```json
+{
+  "name": "projects/YOUR_PROJECT_ID/messages/0:1234567890123456%abc123def456"
+}
+```
+
+#### Method 5: Using Firebase Admin SDK (Node.js)
+
+Create a simple test script:
+
+```javascript
+// test-fcm-v1.js
+const admin = require('firebase-admin');
+
+// Initialize Firebase Admin SDK
+const serviceAccount = require('./path-to-your-service-account-key.json');
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount)
+});
+
+const message = {
+  token: 'YOUR_FCM_TOKEN',
+  notification: {
+    title: 'Test Notification',
+    body: 'This is a test message from Firebase Admin SDK'
+  },
+  data: {
+    custom_key: 'custom_value'
+  }
+};
+
+admin.messaging().send(message)
+  .then((response) => {
+    console.log('Successfully sent message:', response);
+  })
+  .catch((error) => {
+    console.log('Error sending message:', error);
+  });
+```
+
+Run with: `node test-fcm-v1.js`
+
 ### Notification Service Features
 
 The `NotificationService` class provides:
@@ -306,13 +483,37 @@ The `NotificationService` class provides:
 - Firebase plugin applied to build.gradle
 - FCM service configured in AndroidManifest.xml
 - Notification permissions added
-- Default notification channel created
+- **Notification channels created** for proper Android 8.0+ support
+- **Manifest merger conflicts resolved** with proper tools:replace attributes
+- **Duplicate class conflicts fixed** by excluding conflicting support libraries
 
 #### iOS
 - Firebase configured in AppDelegate.swift
 - APNs token registration handled
 - Notification center delegate implemented
 - Background/foreground message handling
+
+#### Notification Channels (Android)
+
+The app creates two notification channels:
+
+1. **`default`** - For local notifications and general use
+2. **`fcm_default_channel`** - For FCM messages (matches AndroidManifest.xml)
+
+**Channel Configuration:**
+```typescript
+PushNotification.createChannel({
+  channelId: 'default',
+  channelName: 'Default Channel',
+  channelDescription: 'Default notification channel',
+  playSound: true,
+  soundName: 'default',
+  importance: 4, // High importance
+  vibrate: true,
+});
+```
+
+This resolves the "No channel id passed" warning and ensures notifications display properly on Android 8.0+.
 
 ### Troubleshooting
 
@@ -327,6 +528,7 @@ The `NotificationService` class provides:
    - Verify notification permissions are granted
    - Check if app is in background (foreground notifications may not show)
    - Verify FCM token is valid and not expired
+   - **Android 8.0+**: Ensure notification channels are created (this app creates them automatically)
 
 3. **Build Errors**
    - Run `cd ios && pod install` after adding Firebase dependencies
@@ -336,6 +538,22 @@ The `NotificationService` class provides:
    - Check device notification settings
    - Reinstall app to reset permissions
    - Test on physical device (notifications don't work on simulators)
+
+5. **"No channel id passed" Warning (Android)**
+   - **Fixed in this implementation**: Notification channels are automatically created
+   - If you see this warning, ensure the NotificationService is properly initialized
+
+6. **Manifest Merger Conflicts (Android)**
+   - **Fixed in this implementation**: Added proper `tools:replace` attributes
+   - If you encounter this, check AndroidManifest.xml for conflicting meta-data tags
+
+7. **Duplicate Class Conflicts (Android)**
+   - **Fixed in this implementation**: Excluded conflicting support libraries
+   - If you encounter this, add exclusions in `android/app/build.gradle`
+
+8. **Missing colorAccent Resource (Android)**
+   - **Fixed in this implementation**: Changed to use `@android:color/white`
+   - If you encounter this, update the resource reference in AndroidManifest.xml
 
 ### Next Steps
 
